@@ -80,7 +80,8 @@ public class VehicularCloudController {
         this.emailByJobId = new HashMap<String, String>();
         this.fileManager = FileManager.getInstance();
         
-        //This loads the  database config and if it doesn't exist, it falls back to file storage. 
+        //This loads database config and it falls back to file storage if unavailable.
+        DatabaseConfig dbConfig = DatabaseConfig.load();
         this.databaseManager = (dbConfig != null) ? new DatabaseManager(dbConfig) : null;
         
         if (databaseManager != null) {
