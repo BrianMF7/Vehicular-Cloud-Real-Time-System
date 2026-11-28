@@ -3,10 +3,8 @@
 
 # Tunnel connection: use 127.0.0.1:3307 while ssh -L is running
 # Direct connection: use the cloud IP and port 3306 (only if that port is open)
-
-
-b.host=hostNumber
-db.port=number
+db.host=127.0.0.1
+db.port=3307
 db.name=SWE Database
 db.user=your_mysql_username
 db.password=your_mysql_password

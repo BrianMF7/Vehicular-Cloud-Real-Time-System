@@ -124,6 +124,8 @@ public class VehicularCloudController {
         if (vehicle == null) {
             return false;
         }
+        //This only assign only writes to text file and startup with database on doesn't read this line.
+           //Every car looks free after restart when using MySQL
         if (!saveLine("ASSIGN|" + jobID + "|" + vehicle.getVehicleId())) {
             return false;
         }
@@ -211,6 +213,8 @@ public class VehicularCloudController {
         if (isInUse(vehicleID)) {
             return false;
         }
+        //Note: Deregister only writes to text file
+        //Startup with database on does not read this line
         if (!saveLine("DEREGISTER|" + vehicleID)) {
             return false;
         }
@@ -321,22 +325,50 @@ public class VehicularCloudController {
         //Uses database if not found or uses file method.
         if (databaseManager != null && !loading) {
             if (request.getType() == RequestType.JOB) {
-                     saved = databaseManager.insertJob(request);
+                Job job = request.getJob();
+                //Check job before saving
+                if (job == null || isBlank(job.getJobId())) {
+                    return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
+                            "Job ID is required.");
+                }
+                if (findJob(job.getJobId()) != null) {
+                    return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
+                            "Job ID already exists.");
+                }
+                if (job.getEstimatedDuration() <= 0) {
+                    return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
+                            "Job duration must be greater than 0.");
+                }
+                saved = databaseManager.insertJob(request);
                 if (saved) {
-                       jobs.add(request.getJob());
-                        usernameByJobId.put(request.getJob().getJobId(), safe(request.getRequesterName()));
-                    emailByJobId.put(request.getJob().getJobId(), safe(request.getRequesterEmail()));
+                    jobs.add(job);
+                    usernameByJobId.put(job.getJobId(), safe(request.getRequesterName()));
+                    emailByJobId.put(job.getJobId(), safe(request.getRequesterEmail()));
                     refreshSchedule();
-                    }
+                }
             } else if (request.getType() == RequestType.VEHICLE) {
+                Vehicle vehicle = request.getVehicle();
+                //Check vehicle before saving
+                       if (vehicle == null || isBlank(vehicle.getVehicleId())) {
+                    return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
+                            "Vehicle ID is required.");
+          }
+                if (findVehicle(vehicle.getVehicleId()) != null) {
+                           return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
+                            "Vehicle ID already exists.");
+                }
+                      if (!Double.isFinite(request.getComputePower()) || request.getComputePower() < 0) {
+                    return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
+                            "Compute power must be a valid non-negative number.");
+                        }
                 saved = databaseManager.insertVehicle(request);
                 if (saved) {
-                    Vehicle vehicle = request.getVehicle();
                     vehicles.add(vehicle);
-                       computeByVehicleId.put(vehicle.getVehicleId(), request.getComputePower());
-                     emailByVehicleId.put(vehicle.getVehicleId(), safe(request.getRequesterEmail()));
+                    computeByVehicleId.put(vehicle.getVehicleId(), request.getComputePower());
+                    ownerByVehicleId.put(vehicle.getVehicleId(), safe(request.getOwnerId()));
+                    emailByVehicleId.put(vehicle.getVehicleId(), safe(request.getRequesterEmail()));
                     inUseByVehicleId.put(vehicle.getVehicleId(), Boolean.FALSE);
-                     refreshAvailableCompute();
+                    refreshAvailableCompute();
                 }
             }
         } else {
