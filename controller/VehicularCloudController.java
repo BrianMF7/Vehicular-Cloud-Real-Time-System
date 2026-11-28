@@ -12,6 +12,8 @@ import java.util.Map;
 import model.*;
 import scheduling.PriorityScheduler;
 import scheduling.ScheduleResult;
+import storage.DatabaseConfig;
+import storage.DatabaseManager;
 import storage.FileManager;
 import storage.RecordParser;
 
@@ -43,6 +45,7 @@ public class VehicularCloudController {
     private final Map<String, String> emailByJobId;
 
     private final FileManager fileManager;
+       private final DatabaseManager databaseManager;
     private final PriorityScheduler scheduler;
     private ScheduleResult lastSchedule;
     // When we are reading the log we should not write it again.
@@ -76,6 +79,16 @@ public class VehicularCloudController {
         this.usernameByJobId = new HashMap<String, String>();
         this.emailByJobId = new HashMap<String, String>();
         this.fileManager = FileManager.getInstance();
+        
+        //This loads the  database config and if it doesn't exist, it falls back to file storage. 
+        this.databaseManager = (dbConfig != null) ? new DatabaseManager(dbConfig) : null;
+        
+        if (databaseManager != null) {
+            System.out.println("Controller using MySQL database storage");
+                 } else {
+                    System.out.println("Controller using text file storage (database.properties not found or disabled)");
+        }
+        
         this.scheduler = new PriorityScheduler();
         this.lastSchedule = scheduler.schedule(new ArrayList<Job>());
         this.loading = false;
@@ -301,13 +314,40 @@ public class VehicularCloudController {
             return new ServerResponse(request.getRequestId(), RequestStatus.REJECTED,
                     "Request rejected. Nothing was saved.");
         }
+        
         boolean saved = false;
-        if (request.getType() == RequestType.JOB) {
-            saved = submitJob(request.getJob(), request.getRequesterName(), request.getRequesterEmail());
-        } else if (request.getType() == RequestType.VEHICLE) {
-            saved = registerVehicle(request.getVehicle(), request.getComputePower(),
-                    request.getOwnerId(), request.getRequesterEmail());
+        
+        //Uses database if not found or uses file method.
+        if (databaseManager != null && !loading) {
+            if (request.getType() == RequestType.JOB) {
+                     saved = databaseManager.insertJob(request);
+                if (saved) {
+                       jobs.add(request.getJob());
+                        usernameByJobId.put(request.getJob().getJobId(), safe(request.getRequesterName()));
+                    emailByJobId.put(request.getJob().getJobId(), safe(request.getRequesterEmail()));
+                    refreshSchedule();
+                    }
+            } else if (request.getType() == RequestType.VEHICLE) {
+                saved = databaseManager.insertVehicle(request);
+                if (saved) {
+                    Vehicle vehicle = request.getVehicle();
+                    vehicles.add(vehicle);
+                       computeByVehicleId.put(vehicle.getVehicleId(), request.getComputePower());
+                     emailByVehicleId.put(vehicle.getVehicleId(), safe(request.getRequesterEmail()));
+                    inUseByVehicleId.put(vehicle.getVehicleId(), Boolean.FALSE);
+                     refreshAvailableCompute();
+                }
+            }
+        } else {
+            //This uses file base storage for test 
+                if (request.getType() == RequestType.JOB) {
+                saved = submitJob(request.getJob(), request.getRequesterName(), request.getRequesterEmail());
+                } else if (request.getType() == RequestType.VEHICLE) {
+                saved = registerVehicle(request.getVehicle(), request.getComputePower(),
+                        request.getOwnerId(), request.getRequesterEmail());
+                 }
         }
+        
         if (!saved) {
             return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
                     "Could not save the request.");
@@ -436,13 +476,55 @@ public class VehicularCloudController {
         loadSavedData();
     }
 
-    // Read cars and jobs that were already written to the log file.
+    //This reads for cars and jobs for mysql database or uses log files instead.
     private void loadSavedData() {
+        loading = true;
+          try {
+             if (databaseManager != null) {
+                loadFromDatabase();
+                  } else {
+                loadFromFile();
+            }
+                 refreshAvailableCompute();
+            if (!jobs.isEmpty()) {
+                refreshSchedule();
+            }
+             } finally {
+            loading = false;
+        }
+          }
+    
+    //This loads up jobs and vechiles from MYSQL. 
+    private void loadFromDatabase() {
+        try {
+            Map<Job, String[]> jobsFromDb = databaseManager.loadJobs();
+            for (Map.Entry<Job, String[]> entry : jobsFromDb.entrySet()) {
+                Job job = entry.getKey();
+                     String[] requester = entry.getValue();
+                   jobs.add(job);
+                   usernameByJobId.put(job.getJobId(), safe(requester[0]));
+                emailByJobId.put(job.getJobId(), safe(requester[1]));
+            }
+            
+            List<DatabaseManager.VehicleData> vehiclesFromDb = databaseManager.loadVehicles();
+            for (DatabaseManager.VehicleData data : vehiclesFromDb) {
+                   vehicles.add(data.vehicle);
+                computeByVehicleId.put(data.vehicle.getVehicleId(), data.computePower);
+                     ownerByVehicleId.put(data.vehicle.getVehicleId(), safe(data.ownerId));
+                 emailByVehicleId.put(data.vehicle.getVehicleId(), safe(data.requesterEmail));
+                inUseByVehicleId.put(data.vehicle.getVehicleId(), Boolean.FALSE);
+            }
+        } catch (Exception ex) {
+            System.err.println("Could not load from database: " + ex.getMessage());
+        }
+    }
+    
+    // Load jobs and vehicles from the text file (used by tests).
+    private void loadFromFile() {
         Path path = Paths.get(fileManager.getFilePath());
         if (!Files.exists(path)) {
             return;
         }
-        loading = true;
         try {
             List<String> lines = Files.readAllLines(path);
             List<String> assignLines = new ArrayList<String>();
@@ -461,14 +543,8 @@ public class VehicularCloudController {
             for (String line : assignLines) {
                 loadAssign(line.split("\\|", -1));
             }
-            refreshAvailableCompute();
-            if (!jobs.isEmpty()) {
-                refreshSchedule();
-            }
         } catch (IOException ex) {
             System.err.println("Could not load saved records.");
-        } finally {
-            loading = false;
         }
     }
 

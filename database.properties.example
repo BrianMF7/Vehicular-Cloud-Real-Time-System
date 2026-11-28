@@ -1,0 +1,15 @@
+# Copy this file to database.properties and fill in your credentials.
+# database.properties is ignored by git so your password stays off GitHub.
+
+# Tunnel connection: use 127.0.0.1:3307 while ssh -L is running
+# Direct connection: use the cloud IP and port 3306 (only if that port is open)
+
+
+b.host=hostNumber
+db.port=number
+db.name=SWE Database
+db.user=your_mysql_username
+db.password=your_mysql_password
+
+# Set to false to use the text file instead (useful for testing)
+db.enabled=true
