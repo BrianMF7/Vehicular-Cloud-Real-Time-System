@@ -3,4 +3,7 @@ out/
 target/
 users.txt
 controller.txt
+database.properties
+vehicular_cloud_log.txt
+.DS_Store
 
