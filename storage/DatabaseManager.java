@@ -65,10 +65,12 @@ public class DatabaseManager {
             stmt.setTimestamp(12, new Timestamp(millis));
 
             stmt.executeUpdate();
+            System.out.println("[DATABASE] Inserted job: " + job.getJobId());
             return true;
 
         } catch (SQLException ex) {
             System.err.println("Could not insert job: " + ex.getMessage());
+            ex.printStackTrace();
             return false;
         }
     }
@@ -110,10 +112,12 @@ public class DatabaseManager {
             stmt.setTimestamp(12, new Timestamp(millis));
 
             stmt.executeUpdate();
+            System.out.println("[DATABASE] Inserted vehicle: " + vehicle.getVehicleId());
             return true;
 
         } catch (SQLException ex) {
             System.err.println("Could not insert vehicle: " + ex.getMessage());
+            ex.printStackTrace();
             return false;
         }
     }

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="28a1313a-748d-40dd-a102-f5e32e82ec1c" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/JUnit5.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/controller/ControllerClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/controller/ControllerClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/controller/ControllerServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/controller/ControllerServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/controller/VehicularCloudController.java" beforeDir="false" afterPath="$PROJECT_DIR$/controller/VehicularCloudController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/database/vcrts_schema.sql" beforeDir="false" afterPath="$PROJECT_DIR$/database/vcrts_schema.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gui/MainFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/gui/MainFrame.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/storage/DatabaseManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/storage/DatabaseManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/storage/UserStorage.java" beforeDir="false" afterPath="$PROJECT_DIR$/storage/UserStorage.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="80" />
+    <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;BrianMF7&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/BrianMF7/Vehicular-Cloud-Real-Time-System.git&quot;,
+    &quot;accountId&quot;: &quot;ad47d0dd-f56d-4b7c-b69e-dfbf2e20bb5e&quot;
+  }
+}</component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3JmEYY3PE6VgKXJgMwIHPeub8xY" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
+    &quot;Application.OwnerPanel.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;brian&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;ml.llm.AcpAgentsConfigurable&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RunManager">
+    <configuration default="true" type="JetRunConfigurationType">
+      <module name="Vehicular-Cloud-Real-Time-System" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
+      <module name="Vehicular-Cloud-Real-Time-System" />
+      <option name="filePath" />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="28a1313a-748d-40dd-a102-f5e32e82ec1c" name="Changes" comment="" />
+      <created>1790257892626</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1790257892626</updated>
+      <workItem from="1790257894412" duration="85000" />
+      <workItem from="1790258078463" duration="33000" />
+      <workItem from="1790258131363" duration="76000" />
+      <workItem from="1790439744079" duration="6574000" />
+      <workItem from="1790600581835" duration="67000" />
+      <workItem from="1790602230774" duration="1132000" />
+      <workItem from="1790813829325" duration="266000" />
+      <workItem from="1790814132279" duration="2550000" />
+      <workItem from="1790861733247" duration="2238000" />
+      <workItem from="1790950762339" duration="2902000" />
+      <workItem from="1791089466662" duration="852000" />
+      <workItem from="1791120679572" duration="661000" />
+      <workItem from="1791157031252" duration="139000" />
+      <workItem from="1791165819157" duration="687000" />
+      <workItem from="1791204044271" duration="65000" />
+      <workItem from="1791207509856" duration="1992000" />
+      <workItem from="1791209700955" duration="37000" />
+      <workItem from="1791466708206" duration="2533000" />
+      <workItem from="1792935743595" duration="3021000" />
+      <workItem from="1793069863519" duration="788000" />
+      <workItem from="1793122890109" duration="759000" />
+      <workItem from="1793279298875" duration="46000" />
+      <workItem from="1795100340866" duration="637000" />
+      <workItem from="1795888204182" duration="2589000" />
+      <workItem from="1795905066539" duration="363000" />
+      <workItem from="1795905434981" duration="81000" />
+      <workItem from="1795905519606" duration="1029000" />
+      <workItem from="1795930972264" duration="778000" />
+      <workItem from="1795963254191" duration="1795000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>
