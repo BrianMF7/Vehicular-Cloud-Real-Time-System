@@ -103,14 +103,18 @@ public class UserStorage {
 
         String passwordHash = User.hashPassword(password);
         User newUser = new User(name, key, passwordHash);
-        users.put(key, newUser);
-        
+
         if (useDatabase) {
-            return saveUserToDatabase(key, name, passwordHash, isController);
-        } else {
-            saveUsers();
+            if (!saveUserToDatabase(key, name, passwordHash, isController)) {
+                return false;
+            }
+            users.put(key, newUser);
             return true;
         }
+
+        users.put(key, newUser);
+        saveUsers();
+        return true;
             }
 
     //Sign in existing user
