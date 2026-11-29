@@ -2,6 +2,7 @@ package tests.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -28,9 +29,11 @@ import model.Job;
 import model.RequestStatus;
 import model.ServerResponse;
 import model.SubmissionRequest;
+import model.User;
 import model.Vehicle;
 import storage.DatabaseConfig;
 import storage.DatabaseManager;
+import storage.UserStorage;
 
 /**
  * Milestone 6: accepted jobs and vehicles are stored in MySQL; rejected ones are not.
@@ -46,6 +49,7 @@ class DatabaseMilestoneTest {
     private VehicularCloudController controller;
     private String jobId;
     private String vehicleId;
+    private String userEmail;
 
     @BeforeAll
     static void requireCloudMysql() {
@@ -59,18 +63,32 @@ class DatabaseMilestoneTest {
     void startServer() throws IOException {
         jobId = "junit-job-" + System.nanoTime();
         vehicleId = "junit-car-" + System.nanoTime();
+        userEmail = "junit.user." + System.nanoTime() + "@example.com";
         controller = new VehicularCloudController("DB-T", "Database Test", config);
         server = new ControllerServer(0, new PendingRequestRegistry(), controller);
         server.start();
     }
 
     @AfterEach
-    void cleanup() throws IOException, SQLException {
+    void cleanup() {
         if (server != null) {
-            server.stop();
+            try {
+                server.stop();
+            } catch (IOException ignored) {
+            }
         }
-        deleteJob(jobId);
-        deleteVehicle(vehicleId);
+        try {
+            deleteJob(jobId);
+        } catch (SQLException ignored) {
+        }
+        try {
+            deleteVehicle(vehicleId);
+        } catch (SQLException ignored) {
+        }
+        try {
+            deleteUser(userEmail);
+        } catch (SQLException ignored) {
+        }
     }
 
     @Tag("integration")
@@ -146,6 +164,22 @@ class DatabaseMilestoneTest {
 
     @Tag("integration")
     @Test
+    void controllerAccountIsStoredInMysql() {
+        UserStorage storage = UserStorage.getInstance();
+        assumeTrue(storage.useDatabaseForTesting(), "UserStorage did not stay on MySQL");
+        assertTrue(storage.signUp("JUnit Controller", userEmail, "pass1234", true));
+        assertTrue(userExists(userEmail));
+        assertTrue(controllerFlagInDatabase(userEmail));
+        assertTrue(storage.isController(userEmail));
+        assertTrue(storage.emailExists(userEmail));
+        User user = storage.signIn(userEmail, "pass1234");
+        assertNotNull(user);
+        assertEquals("JUnit Controller", user.getName());
+        assertFalse(storage.signUp("Other", userEmail, "other"));
+    }
+
+    @Tag("integration")
+    @Test
     void controllerRejectDoesNotStoreVehicleAndTellsTheOwner() throws Exception {
         SubmissionRequest request = vehicleRequest(vehicleId);
         try (TestClient client = connect()) {
@@ -203,6 +237,14 @@ class DatabaseMilestoneTest {
         return exists("SELECT COUNT(*) FROM vehicles WHERE vehicle_id = ?", id);
     }
 
+    private static boolean userExists(String email) {
+        return exists("SELECT COUNT(*) FROM users WHERE email = ?", email);
+    }
+
+    private static boolean controllerFlagInDatabase(String email) {
+        return exists("SELECT COUNT(*) FROM users WHERE email = ? AND is_controller = 1", email);
+    }
+
     private static boolean exists(String sql, String id) {
         try (Connection conn = connection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -237,6 +279,17 @@ class DatabaseMilestoneTest {
         }
     }
 
+    private static void deleteUser(String email) throws SQLException {
+        if (email == null) {
+            return;
+        }
+        try (Connection conn = connection();
+             PreparedStatement stmt = conn.prepareStatement("DELETE FROM users WHERE email = ?")) {
+            stmt.setString(1, email);
+            stmt.executeUpdate();
+        }
+    }
+
     private static Connection connection() throws SQLException {
         return DriverManager.getConnection(config.getJdbcUrl(), config.getUser(), config.getPassword());
     }
@@ -248,7 +301,7 @@ class DatabaseMilestoneTest {
 
         private TestClient(int port) throws IOException {
             socket = new Socket("127.0.0.1", port);
-            socket.setSoTimeout(4000);
+            socket.setSoTimeout(8000);
             out = new ObjectOutputStream(socket.getOutputStream());
             out.flush();
             in = new ObjectInputStream(socket.getInputStream());

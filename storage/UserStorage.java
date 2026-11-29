@@ -61,6 +61,19 @@ public class UserStorage {
             users = new HashMap<String, User>();
         loadUsers();
     }
+
+    //Tests call this to use MySQL when database.properties is present.
+    public boolean useDatabaseForTesting() {
+        filePath = Paths.get("users.txt");
+        dbConfig = DatabaseConfig.load();
+        useDatabase = (dbConfig != null);
+        users = new HashMap<String, User>();
+        if (!useDatabase) {
+            return false;
+        }
+        loadUsers();
+        return useDatabase;
+    }
     
     //Get the controller email from MySQL, or null if none exists
     public String getControllerEmail() {
@@ -196,15 +209,9 @@ public class UserStorage {
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String line;
             while ((line = reader.readLine()) != null) {
-                String[] parts = line.split("\\|", 3);
-                if (parts.length < 3) {
-                    continue;
-                            }
-                String email = normalizeEmail(parts[0]);
-                String name = parts[1];
-                String passwordHash = parts[2].trim();
-                if (!email.isEmpty() && !passwordHash.isEmpty()) {
-                    users.put(email, new User(name, email, passwordHash));
+                String[] parts = parseAccountLine(line);
+                if (parts != null) {
+                    users.put(parts[0], new User(parts[1], parts[0], parts[2]));
                 }
             }
         } catch (IOException ex) {
@@ -265,18 +272,12 @@ public class UserStorage {
         try (BufferedReader reader = Files.newBufferedReader(filePath)) {
             String line;
             while ((line = reader.readLine()) != null) {
-                String[] parts = line.split("\\|", 3);
-                if (parts.length < 3) {
+                String[] parts = parseAccountLine(line);
+                if (parts == null || users.containsKey(parts[0])) {
                     continue;
                 }
-                String email = normalizeEmail(parts[0]);
-                String name = parts[1];
-                String passwordHash = parts[2].trim();
-                if (email.isEmpty() || passwordHash.isEmpty() || users.containsKey(email)) {
-                    continue;
-                }
-                if (saveUserToDatabase(email, name, passwordHash, email.equals(controllerEmail))) {
-                    users.put(email, new User(name, email, passwordHash));
+                if (saveUserToDatabase(parts[0], parts[1], parts[2], parts[0].equals(controllerEmail))) {
+                    users.put(parts[0], new User(parts[1], parts[0], parts[2]));
                 }
             }
         } catch (IOException ex) {
@@ -284,9 +285,31 @@ public class UserStorage {
         }
     }
 
+    // users.txt lines are email|name|passwordHash with no spaces around |.
+    private String[] parseAccountLine(String line) {
+        if (line == null || line.isBlank()) {
+            return null;
+        }
+        String[] parts = line.split("\\|", 3);
+        if (parts.length < 3) {
+            return null;
+        }
+        String email = normalizeEmail(parts[0]);
+        String name = parts[1] == null ? "" : parts[1].trim();
+        String passwordHash = parts[2] == null ? "" : parts[2].trim();
+        if (email.isEmpty() || name.isEmpty() || passwordHash.isEmpty()) {
+            return null;
+        }
+        return new String[] { email, name, passwordHash };
+    }
+
     private Path controllerPath() {
-        if (filePath != null && filePath.getParent() != null) {
-            return filePath.getParent().resolve("controller.txt");
+        if (filePath == null) {
+            return Paths.get("controller.txt");
+        }
+        Path parent = filePath.toAbsolutePath().getParent();
+        if (parent != null) {
+            return parent.resolve("controller.txt");
         }
         return Paths.get("controller.txt");
     }
