@@ -122,12 +122,21 @@ public class ClientPanel extends JPanel {
         content.add(formSection, BorderLayout.NORTH);
         content.add(schedulePanel, BorderLayout.CENTER);
         add(content, BorderLayout.CENTER);
+
+        refreshSchedule();
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        refreshSchedule();
     }
 
     // Refresh the schedule using the shared controller.
     private void refreshSchedule() {
         try {
             VehicularCloudController controller = VehicularCloudController.getInstance();
+            controller.refreshSavedData();
             ScheduleResult result = controller.scheduleJobs();
             String mine = MainFrame.getCurrentEmail();
             tableModel.setRowCount(0);
@@ -135,7 +144,8 @@ public class ClientPanel extends JPanel {
                 Job job = entry.getJob();
                 String ownerEmail = controller.getJobAccountEmail(job.getJobId());
                 // A user only sees jobs saved under their own email.
-                if (!mine.isEmpty() && !mine.equalsIgnoreCase(ownerEmail)) {
+                if (mine != null && !mine.trim().isEmpty()
+                        && !mine.trim().equalsIgnoreCase(ownerEmail)) {
                     continue;
                 }
                 tableModel.addRow(new Object[]{
@@ -150,6 +160,7 @@ public class ClientPanel extends JPanel {
             JOptionPane.showMessageDialog(this, "Could not refresh schedule: " + ex.getMessage(), "Schedule error", JOptionPane.ERROR_MESSAGE);
         }
     }
+
     // Send the job to the controller. It is not saved until accepted.
     private void submitJob(JButton submitButton) {
         LocalDateTime availabilityTime = jobAvailability.getSelectedDateTime();
@@ -208,18 +219,20 @@ public class ClientPanel extends JPanel {
                             clearFields();
                             refreshSchedule();
                             updateJobRow(job, "ACCEPTED");
-                        }
-                        else if (decision.getStatus() == RequestStatus.REJECTED) {
-                        title = "Job Rejected";
-                        message = "Job ID: " + job.getJobId()
-                                + "\nStatus: REJECTED"
-                                + "\n\n" + decision.getMessage();
+                            jobStatus.setText("Job " + job.getJobId() + " accepted and saved.");
+                        } else if (decision.getStatus() == RequestStatus.REJECTED) {
+                            title = "Job Rejected";
+                            message = "Job ID: " + job.getJobId()
+                                    + "\nStatus: REJECTED"
+                                    + "\n\n" + decision.getMessage();
 
-                        updateJobRow(job, "REJECTED");
-                        }
-                        else {
+                            updateJobRow(job, "REJECTED");
+                            jobStatus.setText("Job " + job.getJobId() + " was rejected.");
+                        } else {
                             title = "Submission Error";
                             message = decision.getMessage();
+                            updateJobRow(job, "ERROR");
+                            jobStatus.setText("Submission error: " + decision.getMessage());
                         }
                         // Store the notification for the original submitter.
                         MainFrame.queueClientNotification(
@@ -304,5 +317,4 @@ public class ClientPanel extends JPanel {
                 status
         });
     }
-
 }
