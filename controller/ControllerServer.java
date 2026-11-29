@@ -148,9 +148,11 @@ public class ControllerServer {
             requestId = request.getRequestId();
             // Add the request to the registry.
             pending = registry.add(request);
+            System.out.println("[SERVER] Received " + request.getType() + " request: " + requestId);
             // Acknowledge receipt.
             out.writeObject(ServerResponse.received(requestId));
             out.flush();
+            System.out.println("[SERVER] Sent acknowledgement to client");
             // Watch for the client disconnecting while the request is pending.
             startDisconnectWatcher(in, requestId, pending);
             // Wait for the controller's decision or client cancellation.
@@ -160,6 +162,7 @@ public class ControllerServer {
                 return;
             }
             // Send the final response.
+            System.out.println("[SERVER] Sending " + decision.getStatus() + " response to client");
             out.writeObject(decision);
             out.flush();
 

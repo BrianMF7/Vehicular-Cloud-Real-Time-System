@@ -3,9 +3,6 @@ package gui;
 import model.User;
 import storage.UserStorage;
 import java.awt.BorderLayout;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.Locale;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -618,8 +615,7 @@ public class MainFrame extends JFrame implements SaveListener {
             return;
         }
         User user = UserStorage.getInstance().signIn(email, password);
-        String savedEmail = controllerEmail();
-        if (user == null || savedEmail == null || !savedEmail.equals(user.getEmail())) {
+        if (user == null || !UserStorage.getInstance().isController(user.getEmail())) {
             JOptionPane.showMessageDialog(this, "Controller sign-in failed.",
                     "Sign In Failed", JOptionPane.ERROR_MESSAGE);
             return;
@@ -635,35 +631,27 @@ public class MainFrame extends JFrame implements SaveListener {
         return savedEmail != null && savedEmail.equals(currentEmail);
     }
 
-    // True when the sign-up fields should show, for a user or the controller.
+    //True when the sign-up fields should show, for a user or the controller.
     private boolean showAccountFields() {
-        //A test which a controller sign up fields only show before controller.txt exists
-                      if (controllerSignIn && controllerEmail() != null) {
+        //Controller sign up fields only show before a controller account exists
+        if (controllerSignIn && controllerEmail() != null) {
             return false;
         }
         return isSignUpMode;
     }
 
-    // The controller chooses this account the first time. The password is not stored here.
+    //The controller account email from MySQL, or null if none exists
     private String controllerEmail() {
-        try {
-            if (!Files.exists(Paths.get("controller.txt"))) {
-                return null;
-            }
-            String email = Files.readString(Paths.get("controller.txt")).trim().toLowerCase(Locale.ROOT);
-            return email.isEmpty() ? null : email;
-        } catch (IOException ex) {
-            return null;
-        }
+        return UserStorage.getInstance().getControllerEmail();
     }
 
     private void handleControllerSetup() {
-        //A test which don't overwrite controller.txt after the first setup
+        //Don't overwrite controller after the first setup
         if (controllerEmail() != null) {
-                 JOptionPane.showMessageDialog(this, "A controller account already exists. Please sign in.",
+            JOptionPane.showMessageDialog(this, "A controller account already exists. Please sign in.",
                     "Setup Failed", JOptionPane.ERROR_MESSAGE);
-             isSignUpMode = false;
-                 clearLoginFields();
+            isSignUpMode = false;
+            clearLoginFields();
             refreshLoginScreen();
             return;
         }
@@ -686,15 +674,9 @@ public class MainFrame extends JFrame implements SaveListener {
                     "Weak Password", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (!UserStorage.getInstance().signUp(name, email, password)) {
+        //Save as controller account in MySQL
+        if (!UserStorage.getInstance().signUp(name, email, password, true)) {
             JOptionPane.showMessageDialog(this, "That email is already registered.",
-                    "Setup Failed", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        try {
-            Files.writeString(Paths.get("controller.txt"), email.toLowerCase(Locale.ROOT));
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(this, "Could not save the controller account.",
                     "Setup Failed", JOptionPane.ERROR_MESSAGE);
             return;
         }

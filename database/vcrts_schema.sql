@@ -1,6 +1,14 @@
 -- Run in the team's existing schema. Only accepted submissions belong here.
 USE `SWE Database`;
 
+CREATE TABLE IF NOT EXISTS users (
+    email VARCHAR(255) NOT NULL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(64) NOT NULL,
+    is_controller TINYINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS jobs (
     job_id VARCHAR(100) NOT NULL PRIMARY KEY,
     request_id CHAR(36) NOT NULL UNIQUE,

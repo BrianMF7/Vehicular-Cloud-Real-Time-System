@@ -1,17 +1,16 @@
 package controller;
 
-import model.RequestStatus;
-import model.ServerResponse;
-import model.SubmissionRequest;
-
-import java.io.ObjectInputFilter;
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-
 import java.util.function.Consumer;
+
+import model.RequestStatus;
+import model.ServerResponse;
+import model.SubmissionRequest;
 
 public class ControllerClient {
 
@@ -154,9 +153,8 @@ public class ControllerClient {
         }
 
         throw new IOException(
-                "The controller has not signed in yet. "
-                        + "Keep the application open and try again "
-                        + "after the controller starts.",
+                "Couldn't connect to controller server on port " + port + ". "
+                        + "Pls make sure the application is running.",
                 lastFailure
         );
     }

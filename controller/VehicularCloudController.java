@@ -331,6 +331,7 @@ public class VehicularCloudController {
                     return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
                             "Job duration must be greater than 0.");
                 }
+                System.out.println("[CONTROLLER] Accepting job: " + job.getJobId());
                 saved = databaseManager.insertJob(request);
                 if (saved) {
                     if (findJob(job.getJobId()) == null) {
@@ -339,6 +340,7 @@ public class VehicularCloudController {
                     usernameByJobId.put(job.getJobId(), safe(request.getRequesterName()));
                     emailByJobId.put(job.getJobId(), safe(request.getRequesterEmail()));
                     refreshSchedule();
+                    System.out.println("[CONTROLLER] Job accepted and stored in memory");
                 }
             } else if (request.getType() == RequestType.VEHICLE) {
                 Vehicle vehicle = request.getVehicle();
@@ -354,6 +356,7 @@ public class VehicularCloudController {
                     return new ServerResponse(request.getRequestId(), RequestStatus.ERROR,
                             "Compute power must be a valid non-negative number.");
                 }
+                System.out.println("[CONTROLLER] Accepting vehicle: " + vehicle.getVehicleId());
                 saved = databaseManager.insertVehicle(request);
                 if (saved) {
                     if (findVehicle(vehicle.getVehicleId()) == null) {
@@ -364,6 +367,7 @@ public class VehicularCloudController {
                     emailByVehicleId.put(vehicle.getVehicleId(), safe(request.getRequesterEmail()));
                     inUseByVehicleId.put(vehicle.getVehicleId(), Boolean.FALSE);
                     refreshAvailableCompute();
+                    System.out.println("[CONTROLLER] Vehicle accepted and stored in memory");
                 }
             }
         } else {
