@@ -128,7 +128,8 @@ public class LoginTest {
         Files.writeString(accountFile,
                 "not-a-line\n|missing|\na@b.com||" + hash + "\njohn@test.com|John Doe|" + hash + "\n");
         storage.useFileForTesting(accountFile);
-        assertTrue(storage.emailExists("john@test.com"));
+        assertTrue(storage.emailExists("john@test.com"),
+                "email|name|hash with no spaces around | should load");
         assertFalse(storage.emailExists("a@b.com"));
     }
 

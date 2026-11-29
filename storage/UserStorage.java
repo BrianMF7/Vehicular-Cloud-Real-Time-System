@@ -12,6 +12,7 @@ import java.sql.*;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 //User account storage with MySQL support
 public class UserStorage {
@@ -77,22 +78,21 @@ public class UserStorage {
     
     //Get the controller email from MySQL, or null if none exists
     public String getControllerEmail() {
-        if (!useDatabase) {
-            return readControllerEmailFromFile();
-        }
-        
-        String sql = "SELECT email FROM users WHERE is_controller = 1 LIMIT 1";
-        try (Connection conn = getConnection();
-                    Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                return normalizeEmail(rs.getString("email"));
-            }
-                   } catch (SQLException ex) {
-            System.err.println("Could not get controller email: " + ex.getMessage());
-                  }
-        return null;
+        if (useDatabase) {
+            String sql = "SELECT email FROM users WHERE is_controller = 1 LIMIT 1";
+            try (Connection conn = getConnection();
+                        Statement stmt = conn.createStatement();
+                 ResultSet rs = stmt.executeQuery(sql)) {
+                if (rs.next()) {
+                    return normalizeEmail(rs.getString("email"));
                 }
+            } catch (SQLException ex) {
+                System.err.println("Could not get controller email: " + ex.getMessage());
+            }
+            return null;
+        }
+        return readControllerEmailFromFile();
+    }
 
     //Sign up a new user
     public boolean signUp(String name, String email, String password) {
@@ -285,12 +285,12 @@ public class UserStorage {
         }
     }
 
-    // users.txt lines are email|name|passwordHash with no spaces around |.
+    // users.txt lines are email|name|passwordHash. Quote "|" so this is a literal pipe.
     private String[] parseAccountLine(String line) {
         if (line == null || line.isBlank()) {
             return null;
         }
-        String[] parts = line.split("\\|", 3);
+        String[] parts = line.split(Pattern.quote("|"), 3);
         if (parts.length < 3) {
             return null;
         }
@@ -351,23 +351,22 @@ public class UserStorage {
           }
     
     //Check if an email is the controller
-               public boolean isController(String email) {
-        if (!useDatabase) {
-            String saved = readControllerEmailFromFile();
-            return saved != null && saved.equals(normalizeEmail(email));
-        }
-        
-        String sql = "SELECT is_controller FROM users WHERE email = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, normalizeEmail(email));
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("is_controller") == 1;
+    public boolean isController(String email) {
+        if (useDatabase) {
+            String sql = "SELECT is_controller FROM users WHERE email = ?";
+            try (Connection conn = getConnection();
+                 PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setString(1, normalizeEmail(email));
+                ResultSet rs = stmt.executeQuery();
+                if (rs.next()) {
+                    return rs.getInt("is_controller") == 1;
+                }
+            } catch (SQLException ex) {
+                System.err.println("Could not check controller status: " + ex.getMessage());
             }
-                   } catch (SQLException ex) {
-            System.err.println("Could not check controller status: " + ex.getMessage());
+            return false;
         }
-        return false;
-                  }
+        String saved = readControllerEmailFromFile();
+        return saved != null && saved.equals(normalizeEmail(email));
+    }
 }
