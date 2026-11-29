@@ -65,16 +65,8 @@ public class UserStorage {
     //Get the controller email from MySQL, or null if none exists
     public String getControllerEmail() {
         if (!useDatabase) {
-            try {
-                if (Files.exists(Paths.get("controller.txt"))) {
-                    String email = Files.readString(Paths.get("controller.txt")).trim().toLowerCase(Locale.ROOT);
-                    return email.isEmpty() ? null : email;
-                }
-                         } catch (IOException ex) {
-                return null;
-                  }
-            return null;
-     }
+            return readControllerEmailFromFile();
+        }
         
         String sql = "SELECT email FROM users WHERE is_controller = 1 LIMIT 1";
         try (Connection conn = getConnection();
@@ -114,6 +106,11 @@ public class UserStorage {
 
         users.put(key, newUser);
         saveUsers();
+        if (isController && !writeControllerEmail(key)) {
+            users.remove(key);
+            saveUsers();
+            return false;
+        }
         return true;
             }
 
@@ -179,11 +176,14 @@ public class UserStorage {
                 }
                        }
             
+            migrateFileAccounts();
             System.out.println("[DATABASE] Loaded " + users.size() + " users");
             
         } catch (SQLException ex) {
             System.err.println("Could not load users from database: " + ex.getMessage());
-                 //Fallback to file if database fails
+            // Stay on the file for this run. Leaving database mode on would
+            // sign people in from the file and then fail later MySQL writes.
+            useDatabase = false;
             loadUsersFromFile();
         }
              }
@@ -255,6 +255,69 @@ public class UserStorage {
             System.err.println("Could not save accounts: " + ex.getMessage());
         }
     }
+
+    // Copy accounts that only exist in users.txt into MySQL once the database is up.
+    private void migrateFileAccounts() {
+        if (filePath == null || !Files.exists(filePath)) {
+            return;
+        }
+        String controllerEmail = readControllerEmailFromFile();
+        try (BufferedReader reader = Files.newBufferedReader(filePath)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split("\\|", 3);
+                if (parts.length < 3) {
+                    continue;
+                }
+                String email = normalizeEmail(parts[0]);
+                String name = parts[1];
+                String passwordHash = parts[2].trim();
+                if (email.isEmpty() || passwordHash.isEmpty() || users.containsKey(email)) {
+                    continue;
+                }
+                if (saveUserToDatabase(email, name, passwordHash, email.equals(controllerEmail))) {
+                    users.put(email, new User(name, email, passwordHash));
+                }
+            }
+        } catch (IOException ex) {
+            System.err.println("Could not migrate saved accounts: " + ex.getMessage());
+        }
+    }
+
+    private Path controllerPath() {
+        if (filePath != null && filePath.getParent() != null) {
+            return filePath.getParent().resolve("controller.txt");
+        }
+        return Paths.get("controller.txt");
+    }
+
+    private String readControllerEmailFromFile() {
+        try {
+            Path path = controllerPath();
+            if (!Files.exists(path)) {
+                return null;
+            }
+            String email = Files.readString(path).trim().toLowerCase(Locale.ROOT);
+            return email.isEmpty() ? null : email;
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+
+    private boolean writeControllerEmail(String email) {
+        try {
+            Path path = controllerPath();
+            Path parent = path.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            Files.writeString(path, email);
+            return true;
+        } catch (IOException ex) {
+            System.err.println("Could not save the controller account: " + ex.getMessage());
+            return false;
+        }
+    }
     
     //Get database connection
              private Connection getConnection() throws SQLException {
@@ -267,16 +330,8 @@ public class UserStorage {
     //Check if an email is the controller
                public boolean isController(String email) {
         if (!useDatabase) {
-            //Fallback to controller.txt check
-            try {
-                if (Files.exists(Paths.get("controller.txt"))) {
-                    String controllerEmail = Files.readString(Paths.get("controller.txt")).trim().toLowerCase();
-                    return normalizeEmail(email).equals(controllerEmail);
-                }
-                       } catch (IOException ex) {
-                return false;
-      }
-            return false;
+            String saved = readControllerEmailFromFile();
+            return saved != null && saved.equals(normalizeEmail(email));
         }
         
         String sql = "SELECT is_controller FROM users WHERE email = ?";

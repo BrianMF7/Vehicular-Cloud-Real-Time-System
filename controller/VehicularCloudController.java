@@ -66,6 +66,11 @@ public class VehicularCloudController {
 
     // Builds a controller with a custom id and name, then loads saved cars and jobs.
     public VehicularCloudController(String controllerID, String name) {
+        this(controllerID, name, DatabaseConfig.load());
+    }
+
+    // Tests pass a null config so they keep using the text file.
+    public VehicularCloudController(String controllerID, String name, DatabaseConfig dbConfig) {
         this.controllerID = controllerID;
         this.name = name;
         this.totalAvailableCompute = 0;
@@ -80,7 +85,6 @@ public class VehicularCloudController {
         this.emailByJobId = new HashMap<String, String>();
         this.fileManager = FileManager.getInstance();
 
-        DatabaseConfig dbConfig = DatabaseConfig.load();
         this.databaseManager = (dbConfig != null) ? new DatabaseManager(dbConfig) : null;
 
         if (databaseManager != null) {

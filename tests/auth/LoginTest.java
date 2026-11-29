@@ -108,6 +108,19 @@ public class LoginTest {
 
     @Tag("integration")
     @Test
+    public void testControllerStaysAfterReloadWithoutDatabase() throws Exception {
+        Path accountFile = tempDir.resolve("users.txt");
+        storage.useFileForTesting(accountFile);
+        assertTrue(storage.signUp("Ada Controller", "ada@test.com", "pass1234", true));
+
+        storage.useFileForTesting(accountFile);
+        assertEquals("ada@test.com", storage.getControllerEmail());
+        assertTrue(storage.isController("ada@test.com"));
+        assertFalse(storage.isController("john@test.com"));
+    }
+
+    @Tag("integration")
+    @Test
     public void testAccountStaysAfterReload() {
         Path accountFile = tempDir.resolve("users.txt");
         storage.useFileForTesting(accountFile);

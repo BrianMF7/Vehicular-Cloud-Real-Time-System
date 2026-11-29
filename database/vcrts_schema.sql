@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     availability_time VARCHAR(32) NOT NULL,
     deadline_date VARCHAR(32) NOT NULL,
     deadline_time VARCHAR(32) NOT NULL,
-    submitted_at_millis BIGINT NOT NULL,
+    submitted_at DATETIME(3) NOT NULL,
     accepted_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     CONSTRAINT chk_job_duration CHECK (duration_hours > 0),
     CONSTRAINT chk_job_priority CHECK (priority > 0)
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     arrival_time VARCHAR(32) NOT NULL,
     departure_time VARCHAR(32) NOT NULL,
     compute_power DOUBLE NOT NULL,
-    submitted_at_millis BIGINT NOT NULL,
+    submitted_at DATETIME(3) NOT NULL,
     accepted_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     CONSTRAINT chk_vehicle_compute CHECK (compute_power >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

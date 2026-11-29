@@ -64,14 +64,15 @@ class VehicularCloudControllerTest {
     // Verifies default names, a custom name, and that a missing log starts empty.
     @Test
     void shouldCreateControllers() {
-        VehicularCloudController defaults = new VehicularCloudController();
+        VehicularCloudController defaults = new VehicularCloudController(
+                "VCC-1", "Vehicular Cloud Controller", null);
         assertEquals("VCC-1", defaults.getControllerID());
         assertEquals("Vehicular Cloud Controller", defaults.getName());
         assertEquals(0.0, defaults.getTotalAvailableCompute(), 0.000001);
         assertEquals(0, defaults.getVehicles().size());
         assertEquals(0, defaults.getJobs().size());
 
-        VehicularCloudController custom = new VehicularCloudController("VCC-9", "Lab Cloud");
+        VehicularCloudController custom = new VehicularCloudController("VCC-9", "Lab Cloud", null);
         assertEquals("VCC-9", custom.getControllerID());
         assertEquals("Lab Cloud", custom.getName());
 
@@ -556,7 +557,7 @@ class VehicularCloudControllerTest {
         first.submitJob(job("job-1", 5, 1));
         first.assignJob("job-1");
 
-        VehicularCloudController second = new VehicularCloudController("T-2", "Reload Controller");
+        VehicularCloudController second = new VehicularCloudController("T-2", "Reload Controller", null);
         assertNotSame(first, second);
         assertEquals(1, second.getVehicles().size());
         assertEquals("car-1", second.getVehicles().get(0).getVehicleId());
@@ -568,7 +569,7 @@ class VehicularCloudControllerTest {
 
     // Builds a controller that starts from the test log file.
     private VehicularCloudController controller() {
-        return new VehicularCloudController("T-1", "Test Controller");
+        return new VehicularCloudController("T-1", "Test Controller", null);
     }
 
     // Sample car used by the tests.
