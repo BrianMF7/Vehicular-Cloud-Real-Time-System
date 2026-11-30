@@ -52,7 +52,7 @@ class ControllerServerTest {
     void startServer() throws IOException {
         Files.deleteIfExists(LOG);
         registry = new PendingRequestRegistry();
-        controller = new VehicularCloudController();
+        controller = new VehicularCloudController("T-1", "Test Controller", null);
         server = new ControllerServer(0, registry, controller);
         server.start();
     }
@@ -113,7 +113,7 @@ class ControllerServerTest {
         }
 
         // A new controller should be able to reload those times from the log.
-        VehicularCloudController reloaded = new VehicularCloudController();
+        VehicularCloudController reloaded = new VehicularCloudController("T-2", "Reload Controller", null);
         assertEquals(1, reloaded.getJobs().size());
         assertJobTimes(reloaded.getJobs().get(0), "job-accept");
     }

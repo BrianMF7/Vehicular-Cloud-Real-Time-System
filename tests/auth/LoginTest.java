@@ -3,6 +3,7 @@ package tests.auth;
 import model.User;
 import storage.UserStorage;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -104,6 +105,32 @@ public class LoginTest {
         User user = storage.signIn("john@test.com", "pass123");
         assertNotNull(user, "Sign in should accept a different email casing");
         assertEquals("john@test.com", user.getEmail(), "Saved email should be lowercase");
+    }
+
+    @Tag("integration")
+    @Test
+    public void testControllerStaysAfterReloadWithoutDatabase() throws Exception {
+        Path accountFile = tempDir.resolve("users.txt");
+        storage.useFileForTesting(accountFile);
+        assertTrue(storage.signUp("Ada Controller", "ada@test.com", "pass1234", true));
+
+        storage.useFileForTesting(accountFile);
+        assertEquals("ada@test.com", storage.getControllerEmail());
+        assertTrue(storage.isController("ada@test.com"));
+        assertFalse(storage.isController("john@test.com"));
+    }
+
+    @Tag("integration")
+    @Test
+    public void testMalformedAccountLinesAreSkipped() throws Exception {
+        Path accountFile = tempDir.resolve("users.txt");
+        String hash = User.hashPassword("pass123");
+        Files.writeString(accountFile,
+                "not-a-line\n|missing|\na@b.com||" + hash + "\njohn@test.com|John Doe|" + hash + "\n");
+        storage.useFileForTesting(accountFile);
+        assertTrue(storage.emailExists("john@test.com"),
+                "email|name|hash with no spaces around | should load");
+        assertFalse(storage.emailExists("a@b.com"));
     }
 
     @Tag("integration")
