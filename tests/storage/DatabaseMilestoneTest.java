@@ -144,6 +144,24 @@ class DatabaseMilestoneTest {
         }
     }
 
+    // A database constraint failure must be reported as an error, not an acceptance.
+    @Test
+    void failedJobInsertReportsErrorToClient() throws Exception {
+        // The controller was created before this insert, so only MySQL knows the ID exists.
+        assertTrue(database.insertJob(jobRequest(jobId)));
+        SubmissionRequest duplicate = jobRequest(jobId);
+        try (TestClient client = connect()) {
+            assertEquals(RequestStatus.PENDING, client.send(duplicate).getStatus());
+
+            ServerResponse decision = server.decide(duplicate.getRequestId(), true);
+            ServerResponse notified = client.readDecision();
+
+            assertEquals(RequestStatus.ERROR, decision.getStatus());
+            assertEquals(RequestStatus.ERROR, notified.getStatus());
+            assertFalse(notified.getMessage().toLowerCase().contains("accepted"));
+        }
+    }
+
     @Tag("integration")
     @Test
     void controllerAcceptStoresVehicleAndTellsTheOwner() throws Exception {
