@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 
@@ -501,18 +503,21 @@ class VehicularCloudControllerTest {
     @Test
     void shouldLetClientSubmitSaveThroughTheControllerOnly() throws Exception {
         VehicularCloudController controller = controller();
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("MM-dd-uuuu");
+        String availability = LocalDate.now().plusDays(1).format(format);
+        String deadline = LocalDate.now().plusDays(10).format(format);
         gui.ClientSubmit submit = new gui.ClientSubmit(
-                "client-1", "form-job", "12-01-2026", "2", "12-10-2026", "3");
+                "client-1", "form-job", availability, "2", deadline, "3");
         submit.submit(controller);
 
         List<String> lines = Files.readAllLines(LOG);
         assertEquals(1, lines.size());
-        assertTrue(lines.get(0).contains("|JOB|||client-1|form-job|12-01-2026||2|12-10-2026||3|HOURS|"));
-        assertEquals("12-01-2026", controller.getJobs().get(0).getAvailability());
+        assertTrue(lines.get(0).contains("|JOB|||client-1|form-job|" + availability + "||2|" + deadline + "||3|HOURS|"));
+        assertEquals(availability, controller.getJobs().get(0).getAvailability());
         assertEquals(3, controller.getJobs().get(0).getPriority());
 
         VehicularCloudController reloaded = controller();
-        assertEquals("12-01-2026", reloaded.getJobs().get(0).getAvailability());
+        assertEquals(availability, reloaded.getJobs().get(0).getAvailability());
         assertEquals(3, reloaded.getJobs().get(0).getPriority());
         assertEquals("form-job", reloaded.getJobs().get(0).getJobId());
     }
